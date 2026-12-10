@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DanyaBarber | Админ-панель</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- ЭКРАН ВХОДА -->
+    <div id="loginScreen" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 24px;">
+        <div style="background: var(--card-bg); padding: 40px 24px; border-radius: 24px; border: 1px solid var(--border); width: 100%; max-width: 400px; text-align: center;">
+            <i class="fa-solid fa-lock" style="font-size: 32px; color: var(--accent); margin-bottom: 20px;"></i>
+            <h2 style="margin-bottom: 24px; font-size: 20px;">Вход в систему</h2>
+            <input type="password" id="passwordInput" placeholder="Пароль" style="width: 100%; padding: 16px; background: var(--bg-color); border: 1px solid var(--border); border-radius: 12px; color: white; font-family: 'Manrope', sans-serif; font-size: 16px; margin-bottom: 16px; outline: none;">
+            <button id="loginBtn" class="btn-primary">Войти</button>
+            <p id="loginError" style="color: #ff4444; margin-top: 16px; display: none; font-size: 14px; font-weight: 600;">Неверный пароль</p>
+        </div>
+    </div>
+
+    <!-- САМА АДМИНКА -->
+    <div id="adminContent" style="display: none; padding-bottom: 40px;">
+        <!-- Шапка -->
+        <header class="glass-header">
+            <div class="logo-text">Админ<span>Панель</span></div>
+            <a href="index.html" class="icon-btn"><i class="fa-solid fa-house"></i></a>
+        </header>
+
+        <div style="padding: 100px 24px 20px;">
+            
+            <!-- ВКЛАДКИ -->
+            <div style="display: flex; gap: 10px; margin-bottom: 24px; background: var(--card-bg); padding: 6px; border-radius: 12px; border: 1px solid var(--border);">
+                <button class="tab-btn active" id="tabBookings" onclick="switchTab('bookings')" style="flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: 700; font-family: 'Manrope', sans-serif; cursor: pointer; transition: 0.2s;">Заявки</button>
+                <button class="tab-btn" id="tabClients" onclick="switchTab('clients')" style="flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: 700; font-family: 'Manrope', sans-serif; cursor: pointer; transition: 0.2s;">Клиенты</button>
+            </div>
+
+            <!-- ================= РАЗДЕЛ ЗАЯВКИ ================= -->
+            <div id="sectionBookings">
+                <!-- Блок статистики -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Выручка за месяц</div>
+                        <div class="stat-value" id="statRevenue">0 BYN</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Записей</div>
+                        <div class="stat-value" id="statCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Средний чек</div>
+                        <div class="stat-value" id="statAvg">0 BYN</div>
+                    </div>
+                    <div class="stat-card tg-card" onclick="window.open('https://t.me/', '_blank')">
+                        <div class="stat-label">Telegram</div>
+                        <div class="stat-value" style="font-size: 24px;"><i class="fa-brands fa-telegram" style="color: #2AABEE;"></i></div>
+                    </div>
+                </div>
+
+                <!-- Плашка "На сегодня" -->
+                <div style="background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05)); border: 1px solid rgba(255, 215, 0, 0.3); padding: 20px; border-radius: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 14px; color: var(--accent); font-weight: 700; margin-bottom: 4px;">На сегодня</div>
+                        <div style="font-size: 13px; color: var(--text-muted);">Записей в графике</div>
+                    </div>
+                    <div style="font-size: 32px; font-weight: 800; color: var(--accent);" id="todayCount">0</div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h1 style="font-size: 28px; font-weight: 800; letter-spacing: -1px; margin: 0;">Заявки</h1>
+                    <button onclick="openBlockModal()" style="background: rgba(255, 215, 0, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 8px 16px; border-radius: 10px; font-family: 'Manrope', sans-serif; font-weight: 700; cursor: pointer;">
+                        <i class="fa-solid fa-ban"></i> Блок
+                    </button>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer;">
+                        <input type="checkbox" id="hideCompleted" style="accent-color: var(--accent); width: 18px; height: 18px;"> Скрыть готовые
+                    </label>
+                </div>
+
+                <div id="loading" style="color: var(--text-muted); font-size: 14px;">Загрузка данных...</div>
+                <div id="bookingsList" style="display: flex; flex-direction: column; gap: 16px;"></div>
+            </div>
+
+            <!-- ================= РАЗДЕЛ КЛИЕНТЫ (CRM) ================= -->
+            <div id="sectionClients" style="display: none;">
+                <h1 style="font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px;">База клиентов</h1>
+                
+                <!-- Поиск -->
+                <div style="position: relative; margin-bottom: 20px;">
+                    <i class="fa-solid fa-search" style="position: absolute; left: 16px; top: 16px; color: var(--text-muted);"></i>
+                    <input type="text" id="clientSearch" placeholder="Поиск по имени или телефону..." style="width: 100%; padding: 16px 16px 16px 44px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; color: white; font-family: 'Manrope', sans-serif; font-size: 15px; outline: none;">
+                </div>
+
+                <div id="clientsList" style="display: flex; flex-direction: column; gap: 16px;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ БЛОКИРОВКИ ВРЕМЕНИ -->
+    <div id="blockModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 1000; justify-content: center; align-items: center; padding: 24px;">
+        <div style="background: var(--card-bg); padding: 30px 24px; border-radius: 24px; border: 1px solid var(--border); width: 100%; max-width: 400px;">
+            <h2 style="margin-bottom: 20px; font-size: 20px;">Закрыть время</h2>
+            <div class="input-group">
+                <label>Дата</label>
+                <input type="date" id="blockDate" style="color-scheme: dark;">
+            </div>
+            <div class="input-group">
+                <label>Время (например, 14:00)</label>
+                <input type="time" id="blockTime">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 24px;">
+                <button onclick="closeBlockModal()" style="flex: 1; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: white; font-family: 'Manrope', sans-serif; font-weight: 600; cursor: pointer;">Отмена</button>
+                <button onclick="saveBlock()" style="flex: 1; padding: 14px; border-radius: 12px; border: none; background: var(--accent); color: #000; font-family: 'Manrope', sans-serif; font-weight: 700; cursor: pointer;">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

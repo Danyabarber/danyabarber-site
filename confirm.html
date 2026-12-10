@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Подтверждение записи | DanyaBarber</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--bg-color); padding: 24px;">
+
+    <div id="loadingScreen" style="text-align: center; color: var(--text-muted);">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size: 32px; margin-bottom: 16px;"></i>
+        <p>Загрузка...</p>
+    </div>
+
+    <!-- Карточка подтверждения -->
+    <div id="confirmCard" style="display: none; background: var(--card-bg); padding: 32px 24px; border-radius: 24px; border: 1px solid var(--border); width: 100%; max-width: 400px; text-align: center;">
+        
+        <div id="cardContent">
+            <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Привет, <span id="clientName" style="color: var(--accent);">Клиент</span>!</h2>
+            <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 24px;">Пожалуйста, подтвердите вашу запись.</p>
+
+            <div style="background: var(--bg-color); border-radius: 16px; padding: 20px; text-align: left; margin-bottom: 24px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                    <span style="color: var(--text-muted); font-size: 14px;">Дата:</span>
+                    <span id="bookingDate" style="font-weight: 700;">...</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                    <span style="color: var(--text-muted); font-size: 14px;">Время:</span>
+                    <span id="bookingTime" style="font-weight: 700;">...</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted); font-size: 14px;">Услуга:</span>
+                    <span id="bookingService" style="font-weight: 700; text-align: right;">...</span>
+                </div>
+            </div>
+
+            <button id="confirmBtn" class="btn-primary" style="margin-bottom: 12px;">Подтвердить запись</button>
+            <p style="font-size: 12px; color: var(--text-muted);">Если планы изменились, просто напишите мне в Telegram.</p>
+        </div>
+
+        <!-- Экран успеха (скрыт изначально) -->
+        <div id="successContent" style="display: none;">
+            <i class="fa-solid fa-circle-check" style="font-size: 64px; color: #4caf50; margin-bottom: 20px;"></i>
+            <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 12px;">Отлично!</h2>
+            <p style="color: var(--text-muted); font-size: 15px;">Жду вас <span id="successDate"></span> в <span id="successTime"></span>.</p>
+            <p style="color: var(--accent); font-weight: 700; margin-top: 24px;">DanyaBarber</p>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://vnwnkklqrmhpciectxbz.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZud25ra2xxcm1ocGNpZWN0eGJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTA1ODYsImV4cCI6MjExMjQ4NjU4Nn0.tjx77NhXZJu6ZV6J2XeHle5d7ZdMrfcLONnPeVhngbg';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Получаем ID записи из ссылки (например, confirm.html?id=15)
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('id');
+
+        let currentBooking = null;
+
+        async function loadBooking() {
+            if (!bookingId) {
+                document.getElementById('loadingScreen').innerHTML = '<p style="color: #ff4444;">Ошибка: Ссылка неверная.</p>';
+                return;
+            }
+
+            try {
+                const { data, error } = await db.from('bookings').select('*').eq('id', bookingId).single();
+                if (error) throw error;
+
+                currentBooking = data;
+                
+                // Форматируем дату (из YYYY-MM-DD в DD.MM.YYYY)
+                let formattedDate = data.date;
+                if (data.date && data.date.includes('-')) {
+                    const parts = data.date.split('-');
+                    formattedDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
+                }
+
+                // Заполняем данные
+                document.getElementById('clientName').textContent = data.name.split(' ')[0];
+                document.getElementById('bookingDate').textContent = formattedDate;
+                document.getElementById('bookingTime').textContent = data.time;
+                document.getElementById('bookingService').textContent = data.service;
+
+                // Если уже подтверждена
+                if (data.status === 'Подтверждена') {
+                    showSuccess(formattedDate, data.time);
+                } else {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    document.getElementById('confirmCard').style.display = 'block';
+                }
+
+            } catch (err) {
+                document.getElementById('loadingScreen').innerHTML = '<p style="color: #ff4444;">Запись не найдена.</p>';
+            }
+        }
+
+        document.getElementById('confirmBtn').addEventListener('click', async function() {
+            this.textContent = 'Подтверждение...';
+            this.disabled = true;
+
+            const { error } = await db.from('bookings').update({ status: 'Подтверждена' }).eq('id', bookingId);
+            
+            if (!error) {
+                let formattedDate = currentBooking.date;
+                if (currentBooking.date.includes('-')) {
+                    const parts = currentBooking.date.split('-');
+                    formattedDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
+                }
+                showSuccess(formattedDate, currentBooking.time);
+            } else {
+                alert('Ошибка. Попробуйте позже.');
+                this.textContent = 'Подтвердить запись';
+                this.disabled = false;
+            }
+        });
+
+        function showSuccess(date, time) {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('cardContent').style.display = 'none';
+            document.getElementById('successContent').style.display = 'block';
+            document.getElementById('confirmCard').style.display = 'block';
+            document.getElementById('successDate').textContent = date;
+            document.getElementById('successTime').textContent = time;
+        }
+
+        loadBooking();
+    </script>
+</body>
+</html>

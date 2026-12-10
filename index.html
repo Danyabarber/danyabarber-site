@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DanyaBarber | Премиальный Барбершоп</title>
+    
+    <!-- Шрифт Manrope (максимально похож на Apple San Francisco) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Иконки (для нижнего меню) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- ================= ГЛАВНАЯ СТРАНИЦА ================= -->
+    <div id="mainPage">
+        
+        <!-- Шапка (в стиле Apple - размытие) -->
+        <header class="glass-header">
+            <div class="logo-text">Danya<span>Barber</span></div>
+            <button class="icon-btn" onclick="openBooking()">
+                <i class="fa-regular fa-calendar-plus"></i>
+            </button>
+        </header>
+
+        <!-- Главный экран -->
+        <section class="hero-section">
+            <h1>Искусство<br>в каждой детали.</h1>
+            <p>Премиальные стрижки в Полоцке. Без очередей, с вниманием к твоему стилю.</p>
+            <button class="btn-primary" onclick="openBooking()">Записаться онлайн</button>
+        </section>
+
+        <!-- Услуги -->
+        <section class="services-section">
+            <h2 class="section-title">Услуги</h2>
+            <div class="service-list">
+                <div class="service-item">
+                    <div>
+                        <h3>Взрослая стрижка</h3>
+                        <p>Классика, фейды, текстура</p>
+                    </div>
+                    <span class="price">40 BYN</span>
+                </div>
+                <div class="service-item">
+                    <div>
+                        <h3>Удлинённая стрижка</h3>
+                        <p>Работа с длиной более 7 см</p>
+                    </div>
+                    <span class="price">50 BYN</span>
+                </div>
+                <div class="service-item">
+                    <div>
+                        <h3>Детская стрижка</h3>
+                        <p>Для будущих джентльменов</p>
+                    </div>
+                    <span class="price">35 BYN</span>
+                </div>
+                <div class="service-item">
+                    <div>
+                        <h3>Под 1–2 насадки</h3>
+                        <p>Быстро и чётко</p>
+                    </div>
+                    <span class="price">25 BYN</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Обо мне -->
+        <section class="about-section">
+            <img src="images/about.jpg" alt="Даниил" class="about-img">
+            <div class="about-content">
+                <h2>Привет, я Даниил</h2>
+                <p>Барбер, который относится к волосам как к искусству. Моя цель — чтобы вы выходили из кресла с уверенностью и классным настроением.</p>
+            </div>
+        </section>
+
+        <!-- Галерея (Сетка) -->
+        <section class="gallery-section">
+            <h2 class="section-title">Мои работы</h2>
+            <div class="gallery-grid">
+                <img src="images/work1.jpg" alt="Работа 1">
+                <img src="images/work2.jpg" alt="Работа 2">
+                <img src="images/work3.jpg" alt="Работа 3">
+                <img src="images/work4.jpg" alt="Работа 4">
+            </div>
+        </section>
+
+        <!-- Отступ для мобильного меню -->
+        <div style="height: 80px;"></div>
+    </div>
+
+    <!-- ================= ЭКРАН ЗАПИСИ (Оверлей) ================= -->
+    <div class="booking-overlay" id="bookingScreen">
+        
+        <div class="app-header">
+            <button class="back-btn" onclick="closeBooking()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 id="headerTitle">Новая запись</h2>
+            <div style="width: 24px;"></div>
+        </div>
+
+        <div class="app-content">
+            <!-- ШАГ 1 -->
+            <div id="step1">
+                <div class="calendar-section">
+                    <div class="month-selector">
+                        <button class="arrow-btn" id="prevMonthBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="monthYearDisplay">Загрузка...</span>
+                        <button class="arrow-btn" id="nextMonthBtn"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    
+                    <div class="weekdays">
+                        <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+                    </div>
+                    
+                    <div class="days-grid" id="daysGrid"></div>
+                </div>
+
+                <h3 class="section-title">Доступное время</h3>
+
+                <div class="time-filters" id="timeFilters">
+                    <button class="filter-btn active" data-filter="morning"><span class="icon">☀️</span> Утро</button>
+                    <button class="filter-btn" data-filter="afternoon"><span class="icon">🌤</span> День</button>
+                    <button class="filter-btn" data-filter="evening"><span class="icon">🌙</span> Вечер</button>
+                </div>
+
+                <div class="time-slots-grid" id="timeSlotsGrid">
+                    <button class="time-slot" data-time="10:00" data-period="morning">10:00</button>
+                    <button class="time-slot" data-time="10:30" data-period="morning">10:30</button>
+                    <button class="time-slot" data-time="11:00" data-period="morning">11:00</button>
+                    <button class="time-slot" data-time="11:30" data-period="morning">11:30</button>
+                    
+                    <button class="time-slot" data-time="12:00" data-period="afternoon" style="display: none;">12:00</button>
+                    <button class="time-slot" data-time="14:00" data-period="afternoon" style="display: none;">14:00</button>
+                    <button class="time-slot" data-time="15:00" data-period="afternoon" style="display: none;">15:00</button>
+                    <button class="time-slot" data-time="16:00" data-period="afternoon" style="display: none;">16:00</button>
+                    
+                    <button class="time-slot" data-time="18:00" data-period="evening" style="display: none;">18:00</button>
+                    <button class="time-slot" data-time="18:30" data-period="evening" style="display: none;">18:30</button>
+                    <button class="time-slot" data-time="19:00" data-period="evening" style="display: none;">19:00</button>
+                    <button class="time-slot" data-time="19:30" data-period="evening" style="display: none;">19:30</button>
+                    <button class="time-slot" data-time="20:00" data-period="evening" style="display: none;">20:00</button>
+                </div>
+            </div>
+
+            <!-- ШАГ 2 -->
+            <div id="step2" style="display: none;">
+                <h3 class="section-title" style="margin-top: 0;">Ваши данные</h3>
+                
+                <div class="input-group">
+                    <label>Как вас зовут?</label>
+                    <input type="text" id="clientName" placeholder="Александр">
+                </div>
+                
+                <div class="input-group">
+                    <label>Номер телефона</label>
+                    <input type="tel" id="clientPhone" placeholder="+375 XX XXX XX XX">
+                </div>
+
+                <div class="input-group">
+                    <label>Выберите услугу</label>
+                    <select id="clientService">
+                        <option value="Взрослая стрижка">Взрослая стрижка (40 BYN)</option>
+                        <option value="Удлиненная стрижка">Удлинённая стрижка (50 BYN)</option>
+                        <option value="Детская стрижка">Детская стрижка (35 BYN)</option>
+                        <option value="Под насадки">Под 1-2 насадки (25 BYN)</option>
+                    </select>
+                </div>
+
+                <div id="bookingSummary" class="summary-box"></div>
+            </div>
+        </div>
+
+        <div class="app-footer">
+            <button class="btn-primary" id="mainActionBtn">Продолжить</button>
+        </div>
+    </div>
+
+    <!-- ================= МОБИЛЬНОЕ МЕНЮ (Снизу) ================= -->
+    <nav class="bottom-nav">
+        <a href="#" class="active"><i class="fa-solid fa-house"></i><span>Главная</span></a>
+        <a href="#" onclick="openBooking(); return false;"><i class="fa-solid fa-calendar-days"></i><span>Запись</span></a>
+        <a href="#"><i class="fa-solid fa-scissors"></i><span>Услуги</span></a>
+        <a href="#"><i class="fa-solid fa-user"></i><span>Профиль</span></a>
+    </nav>
+
+    <script src="script.js"></script>
+</body>
+</html>
