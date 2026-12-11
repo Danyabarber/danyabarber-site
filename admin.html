@@ -12,6 +12,8 @@
     
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Библиотека для Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -73,11 +75,17 @@
                     <div style="font-size: 32px; font-weight: 800; color: var(--accent);" id="todayCount">0</div>
                 </div>
 
+                <!-- Заголовок и кнопки -->
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h1 style="font-size: 28px; font-weight: 800; letter-spacing: -1px; margin: 0;">Заявки</h1>
-                    <button onclick="openBlockModal()" style="background: rgba(255, 215, 0, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 8px 16px; border-radius: 10px; font-family: 'Manrope', sans-serif; font-weight: 700; cursor: pointer;">
-                        <i class="fa-solid fa-ban"></i> Блок
-                    </button>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="exportToExcel()" style="background: rgba(76, 175, 80, 0.1); color: #4caf50; border: 1px solid #4caf50; padding: 8px 16px; border-radius: 10px; font-family: 'Manrope', sans-serif; font-weight: 700; cursor: pointer; transition: 0.2s;">
+                            <i class="fa-solid fa-file-excel"></i> Excel
+                        </button>
+                        <button onclick="openBlockModal()" style="background: rgba(255, 215, 0, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 8px 16px; border-radius: 10px; font-family: 'Manrope', sans-serif; font-weight: 700; cursor: pointer;">
+                            <i class="fa-solid fa-ban"></i> Блок
+                        </button>
+                    </div>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">

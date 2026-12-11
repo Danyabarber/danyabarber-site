@@ -335,3 +335,42 @@ window.saveBlock = async function() {
         alert('Ошибка при блокировке');
     }
 }
+// --- ВЫГРУЗКА В EXCEL ---
+window.exportToExcel = function() {
+    if (allBookings.length === 0) {
+        alert('Нет данных для выгрузки.');
+        return;
+    }
+
+    // Превращаем данные из базы в правильный формат для Excel
+    const dataForExcel = allBookings.map(b => {
+        return {
+            "Дата": b.date,
+            "Время": b.time,
+            "Клиент": b.name,
+            "Телефон": b.phone,
+            "Услуга": b.service,
+            "Статус": b.status
+        };
+    });
+
+    // Создаем новую книгу Excel
+    const ws = XLSX.utils.json_to_sheet(dataForExcel);
+    
+    // Делаем колонки пошире
+    ws['!cols'] = [
+        { wch: 12 }, // Дата
+        { wch: 8 },  // Время
+        { wch: 20 }, // Клиент
+        { wch: 15 }, // Телефон
+        { wch: 30 }, // Услуга
+        { wch: 15 }  // Статус
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Записи");
+
+    // Скачиваем файл
+    const today = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `DanyaBarber_Отчет_${today}.xlsx`);
+}
